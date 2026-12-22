@@ -17,7 +17,7 @@ export interface SharedGraph {
   entries: { title: string; timePoint: number; emotionScore: number; emotionLabel: string; description: string; /** 1.3.2: 이 순간에서 다음 순간까지의 선 모양 (부드럽게는 생략) */ shapeFrom?: SegShape }[]
 }
 
-export interface ShareOptions {
+interface ShareOptions {
   title: string
   entryIds: Set<string>
   descriptions: boolean

@@ -12,7 +12,7 @@ type Mine = Awaited<ReturnType<typeof api.myInquiries>>
 
 /** 이 기기에서 마지막으로 확인한 답의 때 (새 답 알림용) */
 const SEEN = 'geuryeobom:answers-seen'
-export const answersSeen = () => { try { return localStorage.getItem(SEEN) ?? '' } catch { return '' } }
+const answersSeen = () => { try { return localStorage.getItem(SEEN) ?? '' } catch { return '' } }
 const markSeen = (at: string) => { try { if (at) localStorage.setItem(SEEN, at) } catch { /* 기억 못 해도 괜찮다 */ } }
 
 /** 아직 보지 않은 답이 몇 개인지 (기록 모아보기 · 모바일 ‘나’ 에 알림) */

@@ -1,6 +1,6 @@
 import type { AppOptions } from './app.ts'
 
-export interface Config extends AppOptions {
+interface Config extends AppOptions {
   dbFile: string
   port: number
   /** 자동 백업을 남길 개수 (한 시간에 하나, 0 이면 끔. 기본 168 = 7일) */

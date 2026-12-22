@@ -24,6 +24,32 @@ export interface DevRelease { id: string; title: string; date: string; summary: 
 
 export const DEVLOG: DevRelease[] = [
   {
+    id: 'fix-20',
+    title: '20차 (1.4.1) — 버그 고치기 · 어디든 찾기 동작 · 이번 주 한 줄 · 기본 선 모양',
+    date: '2026-12-22',
+    summary: '오랜만의 손질. 자동 점검(85화면 · e2e · 입력값 10가지)은 모두 통과했고, 코드를 읽어 찾은 버그 다섯 가지를 고쳤어요. 관리자 어디든 찾기에서 동작 실행, 모임장 이번 주 한 줄, 모임의 기본 선 모양, 상태줄 오류 수를 더했고, 밖에서 안 쓰는 내보내기 22개를 거뒀어요 (연결 안 된 화면은 없음).',
+    items: [
+      {
+        title: '화면 전환 오류 · 한국 시간 · 탭 이름 · 진단', where: '링크를 빠르게 연달아 누를 때 · /groups/:id/live · 편지 알림 · 내려받기 파일 이름 · /review/연도 · 관리자 서버 상태', path: '/review/2026', scope: '정식 · 개발',
+        what: 'nav.ts withTransition 한 함수로 네 곳(App · nav · PageLink · view)의 전환을 모으고 finished · ready · updateCallbackDone 의 AbortError 를 받아 콘솔에 남지 않게. store.ts todayKst() 로 Live · remind · labs · Board · GroupPresent · AdminPage 의 오늘 날짜를 한국 시간으로(세계시라 자정~9시엔 어제였음). seo.ts 에 /review/ 머리 추가. 진단 ‘시행일’ 줄에 시행 중 · n일 뒤 시행.',
+        check: ['링크를 전환 중에 연달아 눌러도 콘솔에 AbortError 없음 (e2e 로그에서도 사라짐)', '/review/2026 탭 이름이 ‘한 해 돌아보기 · 그려봄’', '관리자 → 서버 상태 → 시행일 줄에 ‘(시행 중)’'],
+        files: 'nav.ts · App.tsx · PageLink.tsx · view.ts · store.ts(todayKst + 테스트) · Live.tsx · remind.ts · labs.ts · Board.tsx · GroupPresent.tsx · AdminPage.tsx · seo.ts · server/app.ts(whenOf)',
+      },
+      {
+        title: '어디든 찾기 동작 · 이번 주 한 줄 · 기본 선 모양 · 상태줄 오류 수', where: '관리자 ⌘K · 모임 화면(모임장) · 질문 정하기 · 관리자 바닥 상태줄', path: '/admin', scope: '정식 · 개발',
+        what: '⌘K 에 ‘동작’ 종류: 점검 모드 켜기(확인 창) · 끄기 · 공지 올리기 · 백업 내려받기 · 복원 리허설 · 약관 다시 동의 받기 · 관리자 로그아웃. 모임장에게 WeekLine(월요일부터 period: posts · cheers · joined, GET /groups/:id/report?from&to). GroupPrompts.lineShape(서버 sanitizePrompts 가 네 값만 받음 · 테스트) → 모임으로 새 그래프를 열 때 lineShape 가 비어 있으면 기본으로. /admin/me alerts.errors(24시간 error_log) → 상태줄 단추(0이면 숨김, 오류 탭이 보일 때만).',
+        check: ['⌘K 에 ‘점검’ 치면 동작 둘이 맨 위, 켜기는 물어본 뒤 공지 · 점검 탭으로', '모임장 모임 화면 ‘이 모임에서 함께 그려요’ 아래 초록 한 줄', '질문 정하기 → 기본 선 모양 ‘계단처럼’ 저장 → 이 모임에서 그리기 2단계가 계단처럼', 'error_log 에 24시간 안 줄이 있으면 상태줄 오른쪽에 ‘오류 n건 · 24시간’'],
+        files: 'AdminPage.tsx(actions · errs24) · GroupPage.tsx(WeekLine · PromptsCard select) · GraphEditor.tsx · types.ts · server/app.ts(sanitizePrompts · /admin/me) · api.ts · styles.css · app.test.ts',
+      },
+      {
+        title: '안 쓰는 코드 정리', where: '코드만', scope: '정식 · 개발',
+        what: 'knip 으로 훑어 밖에서 쓰지 않는 export 22개(OfflineNote · DAILY/NIGHT/ENTRY_QUESTIONS · Playbook · answersSeen · InviteResult · ShareOptions · getGraph/saveGraph/deleteGraph/loadAll/uid · Journal · Config · LabelSpot/Pt/StoryOpts/YearOpts/HAND · onMobileRoute · TEMPLATES · PAGE_META)의 export 만 뗐어요(파일 안에서는 그대로 씀). 모든 화면 주소에 들어가는 링크가 있는지 세어 봤고, 연결 안 된 화면은 없었어요. knip 이 ‘안 쓰는 파일’ 이라 한 server/index.ts · scripts/*.mjs 는 npm 이 직접 여는 것이라 그대로.',
+        check: ['tsc · vitest 105 · e2e 6 통과', '전체 85화면 점검 깨짐 · 오류 0'],
+        files: 'App.tsx · content.ts · Contact.tsx · api.ts · share.ts · store.ts · journal.ts · server/config.ts · graph.ts · device.ts · GraphEditor.tsx · seo.ts',
+      },
+    ],
+  },
+  {
     id: 'club-19',
     title: '19차 (1.4.0-dev, 1.3.2 로 만들던 것) — 동아리 · 약관 바뀐 점 마크다운 · 약관 밖에 두기',
     date: '2026-11-28',

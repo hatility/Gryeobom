@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { todayKst } from './store'
 import { GROUP_POST, decodeShared, encodeShared, postShared, sanitizePostOptions, toShared } from './share'
 import { hourTicks, invert, layoutLabels, linePath, smoothPath, spreadSameTime, sx, sy, type Frame } from './graph'
 import { newEntry, newGraph, normalizeGraph, sortEntries } from './store'
@@ -262,4 +263,11 @@ it('linePath: 선 모양마다 다른 명령으로 그려진다', () => {
   expect(linePath(pts, ['step', 'step'])).toBe('M0.0,10.0 H10.0 V0.0 H20.0 V10.0')
   expect(linePath(pts, ['curve', 'step'])).toBe('M0.0,10.0 C5.0,10.0 5.0,0.0 10.0,0.0 H20.0 V10.0')
   expect(linePath([pts[0]], ['step'])).toBe('')
+})
+
+describe('todayKst', () => {
+  it('세계시 자정 전이라도 한국 시간으로는 다음 날', () => {
+    expect(todayKst(Date.UTC(2026, 11, 21, 15, 30))).toBe('2026-12-22') // 한국 00:30
+    expect(todayKst(Date.UTC(2026, 11, 21, 14, 59))).toBe('2026-12-21')
+  })
 })

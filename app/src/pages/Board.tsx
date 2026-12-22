@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from 'react'
+import { todayKst } from '../store'
 import { confirmDialog } from '../components/confirm'
 import { api, type BoardSaved } from '../api'
 import { useLabs } from '../labs'
@@ -436,7 +437,7 @@ export default function Board() {
         if (!b) return
         const a = document.createElement('a')
         a.href = URL.createObjectURL(b)
-        a.download = `그려봄-사이트지도-${new Date().toISOString().slice(0, 10)}.png`
+        a.download = `그려봄-사이트지도-${todayKst()}.png`
         a.click()
         setTimeout(() => URL.revokeObjectURL(a.href), 1000)
       }, 'image/png')

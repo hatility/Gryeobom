@@ -1313,6 +1313,13 @@ describe('1.0 신고 기록 지우기 · 내린 글 다시 나누기', () => {
     expect(g.isOwner || (await co('GET', `/groups/${gid}`)).data.isOwner).toBe(true) // 남은 사람 중 한 명이 모임장
   })
 
+  it('1.4.1: 모임의 기본 선 모양은 네 가지만 받고, 모르는 값은 버린다', async () => {
+    const lead = await signup('선모양모임장')
+    const gid = (await lead('POST', '/groups', { name: '선모양 모임', intro: '' })).data.id
+    expect((await lead('PUT', `/groups/${gid}/prompts`, { prompts: { lineShape: 'step' } })).data.prompts).toMatchObject({ lineShape: 'step' })
+    expect((await lead('PUT', `/groups/${gid}/prompts`, { prompts: { lineShape: 'zigzag', words: ['뭉클'] } })).data.prompts).toEqual({ words: ['뭉클'] })
+  })
+
   it('1.3.2: 소식 예약 · 이번 주 활동 · 모임의 마음 단어', async () => {
     const lead = await signup('예약모임장')
     const kid = await signup('예약회원')

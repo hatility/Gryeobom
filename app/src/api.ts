@@ -64,7 +64,7 @@ export interface GroupDetail {
   myUnposted: { graphId: string; title: string }[]
 }
 export interface Invite { name: string; intro: string; preset: GroupPreset | null; joined: boolean; id?: string; closed?: boolean }
-export type InviteResult = { needSignup: true } | { id: string; user: Me }
+type InviteResult = { needSignup: true } | { id: string; user: Me }
 
 export class ApiError extends Error {
   status: number
@@ -233,7 +233,7 @@ export const api = {
   /** since 이후 내 그래프에 도착한 응원 (누가 보냈는지는 오지 않는다) */
   cheersSince: (since: string) => req<ReceivedCheer[]>('GET', `/me/cheers?since=${encodeURIComponent(since)}`),
 
-  adminMe: () => req<{ enabled: boolean; admin: boolean; who?: string; role?: '' | 'owner' | 'full' | 'viewer'; alerts?: { reports: number; inquiries: number }; oneLogin?: { user: string; linked: boolean; hasOwner: boolean } }>('GET', '/admin/me'),
+  adminMe: () => req<{ enabled: boolean; admin: boolean; who?: string; role?: '' | 'owner' | 'full' | 'viewer'; alerts?: { reports: number; inquiries: number; /** 1.4.1: 지난 24시간 서버 오류 */ errors?: number }; oneLogin?: { user: string; linked: boolean; hasOwner: boolean } }>('GET', '/admin/me'),
   adminLogin: (id: string, password: string) => req('POST', '/admin/login', { id, password }),
   // 실험(1.3.0 사이트 지도 보드): 노드 메모 · 손으로 옮긴 자리
   adminBoard: () => req<BoardSaved>('GET', '/admin/board'),

@@ -8,7 +8,7 @@ import type { DevChange, DevRelease, Scope } from '../devlog'
 import { api, REPORT_REASONS, shareBase, siteConfig, type AdminSession, type AdminBlock, type AdminHealth, type PrivacyRequest, type AdminStats, type StatKey, type AdminOrg, type AdminGroup, type AdminLink, type AdminLogin, type AdminOverview, type AdminReport, type AdminUser, type AdminNotice, type SiteConfig } from '../api'
 import LifeGraph from '../components/LifeGraph'
 import { NOW_QUESTIONS, questionsFor, lineColorOf, presetLabel, rangeLabel, scoreWord, signed, timeLabel } from '../content'
-import { formatDate, graphPoints, graphTitle, sortEntries } from '../store'
+import { formatDate, graphPoints, graphTitle, sortEntries, todayKst } from '../store'
 import { GroupInfoForm } from './GroupPage'
 import { Md } from '../md'
 import NearLimit from '../components/NearLimit'
@@ -85,6 +85,7 @@ export default function AdminPage() {
   const [me, setMe] = useState<{ who?: string; role?: string; oneLogin?: { user: string; linked: boolean; hasOwner: boolean } }>({})
   // 신고 · 문의 알림: 30초마다 확인, 늘어나면 위에 알림 · 탭 제목에 숫자
   const [alerts, setAlerts] = useState({ reports: 0, inquiries: 0 })
+  const [errs24, setErrs24] = useState(0) // 1.4.1: 지난 24시간 서버 오류 (상태줄)
   const [fresh, setFresh] = useState('')
   const lastAlerts = useRef<{ reports: number; inquiries: number } | null>(null)
   const refreshAlerts = () => api.adminMe().then((m) => {
@@ -95,7 +96,8 @@ export default function AdminPage() {
       if (r > 0 || q > 0) setFresh([q > 0 && `새 문의 ${q}건`, r > 0 && `새 신고 ${r}건`].filter(Boolean).join(' · '))
     }
     lastAlerts.current = m.alerts
-    setAlerts(m.alerts)
+    setAlerts({ reports: m.alerts.reports, inquiries: m.alerts.inquiries })
+    setErrs24(m.alerts.errors ?? 0)
   }, () => {})
   useEffect(() => {
     if (state !== 'in') return
@@ -270,7 +272,20 @@ export default function AdminPage() {
   const siblings = navOf ? navOf[1].filter(shown) : []
   const searchable = !view && (tab === 'users' || tab === 'groups' || tab === 'posts')
   // 어디든 찾기 결과 (훅은 위에서)
+  // 1.4.1: 자주 하는 일도 글자로 쳐서 바로 (점검 모드는 묻고 실행)
+  const actions: [string, string, () => void][] = [
+    ...(labs ? [
+      ['점검 모드 켜기', '새로 여는 화면부터 점검 안내가 떠요', async () => { if (await confirmDialog('점검 모드를 켤까요? 새로 여는 화면부터 안내가 떠요.')) { await api.adminSetMaintenance(true, '').catch((e: Error) => setErr(e.message)); choose('notice') } }],
+      ['점검 모드 끄기', '점검 안내를 내려요', async () => { await api.adminSetMaintenance(false, '').catch((e: Error) => setErr(e.message)); choose('notice') }],
+      ['복원 리허설', '서버 상태 → 자동 백업', () => choose('server')],
+    ] as [string, string, () => void][] : []),
+    ['공지 올리기', '공지 · 점검', () => choose('notice')],
+    ['백업 내려받기', 'DB 파일을 지금 내려받아요', () => { location.href = '/api/admin/backup' }],
+    ['약관 다시 동의 받기', '사이트 설정', () => choose('settings')],
+    ['관리자 로그아웃', '', () => { logout() }],
+  ]
   const hits: { key: string; kind: string; label: string; sub?: string; go: () => void }[] = !find.trim() ? [] : [
+    ...actions.filter(([l]) => has(find, l)).map(([label, sub, go]) => ({ key: 'a' + label, kind: '동작', label, sub: sub || undefined, go })),
     ...ALL_TABS.filter((t) => shown(t) && has(find, TAB_INFO[t][0])).map((t) => ({ key: 'm' + t, kind: '메뉴', label: TAB_INFO[t][0], sub: NAV.find(([, items]) => items.some(([, tabs]) => tabs.includes(t)))?.[0], go: () => choose(t) })),
     ...(data?.users ?? []).filter((u) => has(find, u.nickname)).slice(0, 5).map((u) => ({ key: 'u' + u.id, kind: '사람', label: u.nickname, sub: `마지막 방문 ${since(u.lastSeenAt)} · 그래프 ${u.graphCount}`, go: () => { choose('users'); openUser(u.id) } })),
     ...(data?.groups ?? []).filter((g) => has(find, g.name, g.owner, g.code)).slice(0, 5).map((g) => ({ key: 'g' + g.id, kind: '모임', label: g.name, sub: `모임장 ${g.owner} · ${g.memberCount}명`, go: () => { choose('groups'); openGroup(g.id) } })),
@@ -518,6 +533,7 @@ export default function AdminPage() {
             {storage && <span>DB {mb(storage.db)}</span>}
             <span>v{__APP_VERSION__}{dev ? ' · 개발' : ''}</span>
             <span className="admin-dock-sp" />
+            {errs24 > 0 && shown('errors') && <button type="button" className="admin-dock-btn is-warn" onClick={() => choose('errors')}>오류 {errs24}건 · 24시간 ›</button>}
             {urgent > 0 ? (
               <button type="button" className="admin-dock-btn" onClick={() => choose(alerts.inquiries ? 'inquiries' : 'reports')}>
                 {[alerts.reports > 0 && `신고 ${alerts.reports}건`, alerts.inquiries > 0 && `문의 ${alerts.inquiries}건`].filter(Boolean).join(' · ')} 기다려요 ›
@@ -746,7 +762,7 @@ function RestoreCard({ onDone }: { onDone: () => void }) {
 }
 
 const STAT_COLS: [StatKey, string][] = [['signups', '새 가입'], ['graphs', '새 그래프'], ['groups', '새 모임'], ['posts', '나눔'], ['cheers', '응원'], ['answers', '오늘의 한 줄']]
-const ymd = (d: Date) => new Date(d.getTime() + 9 * 3600_000).toISOString().slice(0, 10)
+const ymd = (d: Date) => todayKst(d.getTime())
 /** 기간을 골라 날마다 몇 개가 생겼는지 — 실적 보고용 표 (CSV) */
 function StatsCard() {
   const today = new Date()
@@ -1998,7 +2014,7 @@ function PrivacyTab() {
   useEffect(() => {
     load()
   }, [])
-  const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)
+  const today = todayKst()
   const save = async () => {
     if (!edit) return
     setErr('')

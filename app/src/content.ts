@@ -40,7 +40,7 @@ export const EMOTIONS = ['설렘', '기쁨', '뿌듯함', '편안함', '고마�
 /** 1.3.2: ‘더 많은 감정’ 을 펼치면 나오는 단어 (기본 12개로 부족할 때) */
 export const EMOTIONS_MORE = ['후련함', '자랑스러움', '든든함', '궁금함', '신남', '애틋함', '민망함', '지침', '서운함', '억울함', '막막함', '아쉬움', '두려움', '홀가분함', '벅참', '멍함']
 
-export const ENTRY_QUESTIONS: { key: Exclude<keyof EntryReflection, 'extra'>; q: string; placeholder: string }[] = [
+const ENTRY_QUESTIONS: { key: Exclude<keyof EntryReflection, 'extra'>; q: string; placeholder: string }[] = [
   { key: 'feeling', q: '그때 나는 어떤 기분이었나요?', placeholder: '단어 하나여도 좋아요' },
   { key: 'why', q: '그 순간이 기억에 남는 이유는 무엇일까요?', placeholder: '떠오르는 만큼만 적어봐요' },
   { key: 'now', q: '지금 돌아보면 어떤 생각이 드나요?', placeholder: '그때와 지금은 조금 다를 수도 있어요' },
@@ -230,7 +230,7 @@ export function eul(word: string): string {
 }
 
 /** 오늘의 질문 — 날마다 하나씩. 미래 계획이 아니라 지나온 시간과 지금의 나에 대한 질문만. */
-export const DAILY_QUESTIONS = [
+const DAILY_QUESTIONS = [
   '요즘 나를 웃게 한 건 뭐였나요?',
   '최근에 고마웠던 사람이 있나요?',
   '어릴 때 좋아했던 놀이는 뭐였나요?',
@@ -334,7 +334,7 @@ export const DAILY_QUESTIONS = [
 ]
 
 /** 잠들기 전에 어울리는 질문 (조용한 시간에만) — 무겁지 않게, 하루를 내려놓는 쪽으로 */
-export const NIGHT_QUESTIONS = [
+const NIGHT_QUESTIONS = [
   '오늘 하루, 가장 고마웠던 순간은?',
   '오늘 나에게 가장 잘했다고 말해 주고 싶은 것은?',
   '오늘 마음에 남은 장면 하나는?',
@@ -431,7 +431,7 @@ export function withPrompts<Q extends { key: string; q: string }>(qs: Q[], over?
 export const momentExamples = (g: { prompts?: { moments?: string[] } }) => (g.prompts?.moments?.length ? g.prompts.moments : MOMENT_EXAMPLES)
 
 /** 모임장을 위한 진행안 모음 (실험). topic 은 ‘함께 그릴 주제’ 로 바로 정할 수 있다 */
-export interface Playbook { key: string; title: string; minutes: number; who: string; topic: string; steps: string[]; tip: string }
+interface Playbook { key: string; title: string; minutes: number; who: string; topic: string; steps: string[]; tip: string }
 export const PLAYBOOKS: Playbook[] = [
   {
     key: 'first', title: '처음 만난 날 — 나를 소개하는 선', minutes: 50, who: '처음 모인 모임 · 모든 나이', topic: '나를 소개하는 세 순간',

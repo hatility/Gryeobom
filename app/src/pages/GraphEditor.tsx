@@ -30,7 +30,7 @@ const LIMITS: Record<'age' | 'year', [number, number]> = { age: [0, 120], year: 
 /** 1단계에서 고르는 시간 기준. 달로: 시작 달 ~ 끝 달 (예전의 ‘최근 12개월’ · ‘올해’ 를 하나로). 시간으로(실험): 하루 · 며칠의 시각 */
 const CHOICES: [TimeScale, string][] = [['age', '나이로'], ['year', '연도로'], ['month', '달로'], ['hour', '시간으로']]
 /** 틀 (1.3.0): 선 하나 활동 · 1단계 ‘틀 고르기’ — 기간과 이름만 미리 (새 그래프에만) */
-export const TEMPLATES: { key: string; label: string; make: () => Partial<Graph> }[] = [
+const TEMPLATES: { key: string; label: string; make: () => Partial<Graph> }[] = [
   { key: 'today', label: '오늘 하루', make: () => ({ timeScale: 'hour', startPoint: todayAt(7), currentPoint: todayAt(Math.max(8, new Date().getHours())), title: '오늘 하루의 선' }) },
   { key: 'week', label: '이번 주', make: () => { const d = new Date(); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return { timeScale: 'hour', startPoint: todayAt(8, mon), currentPoint: todayAt(Math.max(9, d.getHours())), title: '이번 주의 선' } } },
   { key: 'year', label: '올해', make: () => ({ timeScale: 'month', startPoint: THIS_YEAR * 12, currentPoint: THIS_MONTH, title: `${THIS_YEAR}년의 선` }) },
@@ -82,7 +82,7 @@ export default function GraphEditor() {
         // 모임장이 정한 질문 (실험): 시작할 때 옮겨 둔다 (나중에 모임이 바꿔도 이 그래프는 그대로)
         const pr = (g as { prompts?: GroupPrompts | null }).prompts
         const prompts = pr && (pr.moments?.length || pr.reflect || pr.now || pr.words?.length) ? { moments: pr.moments, reflect: pr.reflect, now: pr.now, ...(pr.words?.length ? { words: pr.words } : {}) } : undefined
-        setGraph((x) => x && !x.groupId ? { ...x, ...(p ? { ...presetRange(p), title: p.title || x.title } : {}), ...(qs ? { questionSet: qs } : {}), ...(prompts ? { prompts } : {}), groupId: g.id, visibility: 'link' } : x)
+        setGraph((x) => x && !x.groupId ? { ...x, ...(p ? { ...presetRange(p), title: p.title || x.title } : {}), ...(qs ? { questionSet: qs } : {}), ...(prompts ? { prompts } : {}), ...(pr?.lineShape && !x.lineShape ? { lineShape: pr.lineShape } : {}) /* 1.4.1: 모임의 기본 선 모양 */, groupId: g.id, visibility: 'link' } : x)
       },
       () => setGroup(null),
     )

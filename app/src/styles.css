@@ -5600,3 +5600,8 @@ html:not(.m) body:has(.admin-gate) { padding-bottom: 0; }
 .admin-sessions li .small { flex: 1; text-align: right; }
 /* 관리자 화면에는 종이 결(줄 · 모눈)을 깔지 않는다 — 표 글자가 번잡해 보임 (다크 테마 점검) */
 :root[data-paper] :is(.admin, .admin-gate) .card { background-image: none; }
+
+/* ── 1.4.1 ── */
+.week-line { margin: 0 0 12px; padding: 8px 14px; border-radius: 10px; background: color-mix(in srgb, var(--secondary) 18%, transparent); font-size: 14px; }
+.admin-dock-btn.is-warn { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.prompts-form select { min-height: 42px; }

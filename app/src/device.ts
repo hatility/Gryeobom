@@ -2,7 +2,7 @@
 export const M = '/m'
 const KEY = 'geuryeobom:layout' // 'pc' | 'm' — 사용자가 직접 고른 화면
 
-export const onMobileRoute = (path: string) => path === M || path.startsWith(M + '/')
+const onMobileRoute = (path: string) => path === M || path.startsWith(M + '/')
 const toPc = (path: string) => path.slice(M.length) || '/'
 // 관리자 화면 · 서버 파일은 PC판으로만 연다
 const pcOnly = (path: string) => /^\/(admin|api|licenses)/.test(path)

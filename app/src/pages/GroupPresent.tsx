@@ -1,4 +1,5 @@
 import StepArt from '../components/StepArt'
+import { todayKst } from '../store'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api, shareBase, type GroupDetail } from '../api'
@@ -95,7 +96,7 @@ export default function GroupPresent() {
       </section>
     )
   }
-  const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)
+  const today = todayKst()
   const ev = group.events?.find((e) => e.day === today)
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})
   const topic = group.topic || plan?.topic || '오늘, 나의 선을 그려요'

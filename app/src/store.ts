@@ -12,9 +12,9 @@ export interface Repo {
   remove(id: string): Promise<boolean>
 }
 
-export const uid = () => crypto.randomUUID()
+const uid = () => crypto.randomUUID()
 
-export function loadAll(): LifeGraph[] {
+function loadAll(): LifeGraph[] {
   try {
     const arr = JSON.parse(localStorage.getItem(KEY) ?? '[]')
     return Array.isArray(arr) ? arr : []
@@ -34,13 +34,13 @@ function writeAll(all: LifeGraph[]): boolean {
   }
 }
 
-export const getGraph = (id: string) => loadAll().find((g) => g.id === id) ?? null
+const getGraph = (id: string) => loadAll().find((g) => g.id === id) ?? null
 
-export function saveGraph(g: LifeGraph): boolean {
+function saveGraph(g: LifeGraph): boolean {
   return writeAll([...loadAll().filter((x) => x.id !== g.id), g])
 }
 
-export function deleteGraph(id: string): boolean {
+function deleteGraph(id: string): boolean {
   return writeAll(loadAll().filter((g) => g.id !== id))
 }
 
@@ -106,6 +106,8 @@ export const sortEntries = <T extends { timePoint: number }>(entries: T[]) =>
 export const graphPoints = (g: LifeGraph, pick: (e: LifeEntry) => boolean = (e) => e.showOnGraph) =>
   g.entries.filter(pick).map((e) => ({ ...e, timePoint: Math.min(g.currentPoint, Math.max(g.startPoint, e.timePoint)), shapeFrom: segShapeOf(g, e) }))
 /** 1.3.2: 이 순간에서 다음 순간까지의 선 모양 — 그래프가 ‘구간마다’ 면 순간의 것, 아니면 그래프의 것 */
+/** 1.4.1: 오늘(한국 시간) YYYY-MM-DD — 세계시로 구하면 자정~아침 9시엔 어제가 된다 */
+export const todayKst = (t = Date.now()) => new Date(t + 9 * 3600_000).toISOString().slice(0, 10)
 export const segShapeOf = (g: Pick<LifeGraph, 'lineShape'>, e: Pick<LifeEntry, 'shapeFrom'>): SegShape => (g.lineShape === 'mixed' ? e.shapeFrom ?? 'curve' : g.lineShape ?? 'curve')
 
 export const graphTitle = (g: { title: string }) => g.title.trim() || '나의 작은 인생 이야기'

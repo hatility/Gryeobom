@@ -12,7 +12,7 @@ import Live from './pages/Live'
 import MyBook from './pages/MyBook'
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router'
-import { useNavigate } from './nav'
+import { useNavigate, withTransition } from './nav'
 import { api, siteConfig, type Notice } from './api'
 import { useAuth } from './auth'
 import Logo from './components/Logo'
@@ -90,7 +90,7 @@ export default function App() {
       if (a.pathname === location.pathname && a.search === location.search) return // 같은 화면 안 이동(#) 은 그대로
       if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.quiet) return
       e.preventDefault()
-      d.startViewTransition(() => flushSync(() => navigate(to)))
+      withTransition(() => flushSync(() => navigate(to)))
     }
     document.addEventListener('click', onClick, true) // 라우터보다 먼저 받아야 전환 안에서 이동한다
     return () => document.removeEventListener('click', onClick, true)
@@ -291,7 +291,7 @@ function useAlertsInView() {
   }, [])
 }
 
-export function OfflineNote() {
+function OfflineNote() {
   useAlertsInView()
   const off = useOffline()
   return off ? <p className="offline-note no-print" role="status">인터넷이 잠시 끊겼어요. 다시 이어지면 이 알림이 사라져요.</p> : null

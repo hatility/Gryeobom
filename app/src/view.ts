@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { isQuietHour, seasonOf } from './content.ts'
 import { boardCfg } from './boardFrame'
 import { api } from './api.ts'
+import { withTransition } from './nav'
 
 export type Theme = 'auto' | 'light' | 'dark'
 export type TextSize = 'sm' | 'md' | 'lg'
@@ -57,13 +58,10 @@ export function saveView(v: View) {
   } catch {
     /* 저장이 막혀도 이번 화면에는 적용된다 */
   }
-  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown }
-  const still = (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!document.documentElement.dataset.quiet
-  if (d.startViewTransition && !still) {
-    document.documentElement.classList.add('vt-theme')
-    const t = d.startViewTransition(() => applyView(v)) as { finished?: Promise<void> }
-    t.finished?.finally(() => document.documentElement.classList.remove('vt-theme'))
-  } else applyView(v)
+  const rm = () => document.documentElement.classList.remove('vt-theme')
+  document.documentElement.classList.add('vt-theme')
+  const t = withTransition(() => applyView(v))
+  if (t?.finished) t.finished.then(rm, rm); else rm()
   window.dispatchEvent(new Event('geuryeobom:view'))
   // 1.3.2: 로그인했으면 계정에도 (다른 기기에서 로그인하면 따라온다). 못 보내도 이 기기에는 적용됨
   if (document.documentElement.dataset.user === '1') api.saveView({ ...v }).catch(() => {})

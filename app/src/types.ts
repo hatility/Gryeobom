@@ -112,6 +112,8 @@ export interface GroupPrompts {
   present?: string[]
   /** 1.3.2: 모임의 마음 단어 (12개 · 12자까지) — 감정 칩 · 단어 카드 앞에 */
   words?: string[]
+  /** 1.4.1: 이 모임에서 새로 그릴 때 기본 선 모양 (비우면 그리는 사람이 고름) */
+  lineShape?: LineShape
 }
 
 /** 그래프에 그릴 점 하나. 개인 기록과 공유 기록이 함께 쓴다. */

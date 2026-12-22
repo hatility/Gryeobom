@@ -15,7 +15,7 @@ import HourRange from '../components/HourRange'
 import { CHEERS, MOMENT_EXAMPLES, NOW_QUESTIONS, PLAYBOOKS, splitStep, QUESTION_SETS, lineColorOf, monthFull, monthIndex, presetLabel, scoreWord, signed, timeLabel } from '../content'
 import { exportGroupCard, exportImage, linePath, spreadSameTime } from '../graph'
 import { GROUP_POST } from '../share'
-import { formatDate } from '../store'
+import { formatDate, todayKst } from '../store'
 import type { GroupPreset, GroupPrompts, NowKey, ReflectKey } from '../types'
 
 export default function GroupPage() {
@@ -156,6 +156,7 @@ export default function GroupPage() {
       )}
 
       {!group.closedAt && <GroupStart group={group} onSaved={load} />}
+      {group.isManager && !group.closedAt && <WeekLine groupId={group.id} />}
       {group.isManager && !group.closedAt && <LeaderChecklist group={group} inviteUrl={inviteUrl} />}
 
       <div className="group-now">
@@ -1093,6 +1094,18 @@ function GroupStart({ group, onSaved }: { group: GroupDetail; onSaved: () => voi
 }
 
 /** 모임장의 첫 체크리스트 (1.3.0): 모임을 막 만들었을 때 할 일 다섯 가지 — 된 것은 저절로 ✓, 다 되거나 접으면 사라진다 */
+/** 1.4.1: 모임장에게 이번 주(월요일부터) 한 줄 — 새 글 · 응원 · 새로 들어온 사람. 리포트를 펴지 않아도 보이게 */
+function WeekLine({ groupId }: { groupId: string }) {
+  const [p, setP] = useState<{ posts: number; cheers: number; joined: number } | null>(null)
+  useEffect(() => {
+    const today = todayKst(), d = new Date(today + 'T00:00:00+09:00'), mon = todayKst(d.getTime() - ((d.getDay() + 6) % 7) * 86400_000)
+    api.groupReport(groupId, mon, today).then((r) => setP(r.period ?? null), () => setP(null))
+  }, [groupId])
+  if (!p) return null
+  const quiet = !p.posts && !p.cheers && !p.joined
+  return <p className="week-line muted small" role="status">이번 주 · {quiet ? '아직 조용해요 — 소식이나 이번 주 활동 하나를 내 볼까요?' : `새 글 ${p.posts} · 응원 ${p.cheers}${p.joined ? ` · 새로 온 사람 ${p.joined}` : ''}`}</p>
+}
+
 function LeaderChecklist({ group, inviteUrl }: { group: GroupDetail; inviteUrl: string }) {
   const key = `geuryeobom:gchk:${group.id}`
   const [hidden, setHidden] = useState(() => { try { return !!localStorage.getItem(key) } catch { return false } })
@@ -1372,6 +1385,7 @@ function PromptsCard({ group, onSaved }: { group: GroupDetail; onSaved: () => vo
   const [moments, setMoments] = useState((p.moments ?? []).join('\n'))
   const [present, setPresent] = useState((p.present ?? []).join('\n'))
   const [words, setWords] = useState((p.words ?? []).join('\n')) // 1.3.2: 모임의 마음 단어
+  const [shape, setShape] = useState<string>(p.lineShape ?? '') // 1.4.1: 기본 선 모양
   const [reflect, setReflect] = useState(rowsOf(reflectQs.map((q) => q.key as ReflectKey), p.reflect))
   const [now, setNow] = useState(rowsOf(NOW_QUESTIONS.map((q) => q.key as NowKey), p.now))
   const [msg, setMsg] = useState('')
@@ -1400,7 +1414,7 @@ function PromptsCard({ group, onSaved }: { group: GroupDetail; onSaved: () => vo
   return (
     <details className="card prompts-card">
       <summary><span className="news-label">질문 정하기</span> <span className="muted small">{custom ? '모임 질문을 쓰고 있어요' : '기억에 남는 순간 · 그때의 마음 · 지금의 나 · 큰 화면'}</span></summary>
-      <form className="prompts-form" onSubmit={(e) => { e.preventDefault(); save({ moments: lines(moments), reflect: valuesOf(reflect), now: valuesOf(now), present: lines(present), words: lines(words) }) }}>
+      <form className="prompts-form" onSubmit={(e) => { e.preventDefault(); save({ moments: lines(moments), reflect: valuesOf(reflect), now: valuesOf(now), present: lines(present), words: lines(words), ...(shape ? { lineShape: shape as GroupPrompts['lineShape'] } : {}) }) }}>
         <p className="muted small">비워 두면 기본 질문이 나와요. 회색 글씨가 지금 기본 질문이에요. 질문은 100자까지 적을 수 있어요.</p>
         <fieldset className="field prompt-part">
           <legend>기억에 남는 순간 · 예시 <small className="muted">(한 줄에 하나 · 8개까지 · 한 줄 40자까지)</small></legend>
@@ -1419,6 +1433,17 @@ function PromptsCard({ group, onSaved }: { group: GroupDetail; onSaved: () => vo
           <textarea rows={3} value={words} placeholder={'예) 뭉클함\n후련함\n든든함'} onChange={(e) => setWords(e.target.value)} />
           <small className="muted">이 모임에서 그릴 때 감정 칩과 ‘지금의 나’ 단어 카드 맨 앞에 나와요.</small>
         </fieldset>
+        <label className="field prompt-part">
+          <span className="field-label">기본 선 모양 <small className="muted">(이 모임에서 새로 그릴 때)</small></span>
+          <select value={shape} onChange={(e) => setShape(e.target.value)}>
+            <option value="">그리는 사람이 골라요 (부드럽게)</option>
+            <option value="curve">부드럽게</option>
+            <option value="straight">곧게</option>
+            <option value="step">계단처럼</option>
+            <option value="mixed">구간마다</option>
+          </select>
+          <small className="muted">예) 이번 활동은 ‘계단처럼’ — 그리는 사람이 2단계에서 바꿀 수 있어요.</small>
+        </label>
         <fieldset className="field prompt-part">
           <legend>큰 화면 ‘오늘 할 일’ <small className="muted">(한 줄에 하나 · 8줄까지 · 한 줄 60자까지)</small></legend>
           <textarea rows={3} value={present} placeholder={'예) 오른쪽 QR 로 모임에 들어와요.\n떠오르는 순간을 세 개 적어요.\n짝과 한 순간만 이야기해요.'} onChange={(e) => setPresent(e.target.value)} />

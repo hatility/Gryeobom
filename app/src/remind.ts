@@ -2,6 +2,7 @@
  * 한 달에 한 번 ‘오늘의 한 줄’ 알림 (1.3.2). 서버 · 푸시 없이 이 기기에서만:
  * 켠 사람이 그려봄을 열었을 때 마지막 알림에서 30일이 지났으면 브라우저 알림 하나를 띄운다 (허락한 기기에서만).
  */
+import { todayKst } from './store'
 const ON = 'gb-remind', AT = 'gb-remind-at'
 const DAY = 86400_000
 export const remindOn = () => { try { return localStorage.getItem(ON) === '1' } catch { return false } }
@@ -22,7 +23,7 @@ export function remindLetters(graphs: { id: string; title: string; futureLetter?
   try {
     if (!canRemind() || Notification.permission !== 'granted') return
     const done = new Set<string>(JSON.parse(localStorage.getItem('gb-letter-noted') || '[]'))
-    const today = new Date().toISOString().slice(0, 10)
+    const today = todayKst()
     for (const g of graphs) {
       if (!g.futureLetter || g.futureLetter.openAt.slice(0, 10) > today || done.has(g.id)) continue
       done.add(g.id)

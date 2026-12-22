@@ -4,7 +4,7 @@ import { useEffect } from 'react'
  * 검색 노출 (1.3.0): 공개 화면마다 제목 · 설명 · 대표 주소(canonical)를 정하고, 나머지(개인 기록 · 모임 · 관리자)는 noindex.
  * 같은 목록을 서버의 sitemap.xml 과 빌드 때 미리 그리는 화면(scripts/prerender.mjs)이 함께 쓴다.
  */
-export const PAGE_META: Record<string, { title: string; desc: string }> = {
+const PAGE_META: Record<string, { title: string; desc: string }> = {
   '/': { title: '그려봄 · 인생 그래프로 지나온 나를 그리고, 지금의 나를 만나다', desc: '청소년 자기이해 · 감정 회고 프로그램 그려봄. 기억에 남는 순간을 점으로 찍고 선으로 이어 지금의 나를 천천히 바라봐요. 수업 · 상담 · 모임에서 바로 쓸 수 있어요.' },
   '/welcome': { title: '1분 투어 · 그려봄 처음 시작하기', desc: '세 걸음으로 인생 그래프 하나를 그려요. 나의 시간을 돌아보고, 경험을 하나씩 기록하고, 지금의 나를 발견해요.' },
   '/activities': { title: '선 하나 활동 · 10분 인생 그래프 활동 모음', desc: '오늘 하루 · 이번 주 · 올해 · 이번 학기 · 처음 해낸 일 — 10~15분 짧은 자기이해 활동 다섯과 45~50분 모임 진행안 다섯.' },
@@ -20,7 +20,7 @@ export const PAGE_META: Record<string, { title: string; desc: string }> = {
 /** 검색에 내보내지 않는 화면의 탭 이름 (1.3.2). 앞부분이 맞으면 쓰고, 사이트맵에는 들어가지 않는다 */
 const PRIVATE_TITLES: [string, string][] = [
   ['/login', '로그인'], ['/my/compare', '두 장 나란히'], ['/worksheet/type', '종이 활동지 옮겨 적기'], ['/graph/new', '새 그래프 그리기'], ['/graph/', '내 그래프'], ['/my/book', '기록 책'], ['/my', '기록 모아보기'], ['/me/overview', '내 흐름'], ['/me', '나'],
-  ['/lines', '오늘의 한 줄 모아보기'], ['/words', '마음 서랍'], ['/letters', '편지함'], ['/inbox', '소식함'], ['/review', '한 해 돌아보기'],
+  ['/lines', '오늘의 한 줄 모아보기'], ['/words', '마음 서랍'], ['/letters', '편지함'], ['/inbox', '소식함'], ['/review', '한 해 돌아보기'], ['/review/', '한 해 돌아보기'],
   ['/groups/', '모임'], ['/join/', '모임 참여'], ['/s/', '나눈 그래프'], ['/org-invite/', '담당자 초대'], ['/org/', '동아리 리포트'], ['/org', '동아리'], ['/admin', '관리자'], ['/board', '사이트 지도 보드'],
 ]
 const privateTitle = (p: string) => { const hit = PRIVATE_TITLES.find(([k]) => (k.endsWith('/') ? p.startsWith(k) : p === k)); return hit ? `${hit[1]} · 그려봄` : '그려봄' }

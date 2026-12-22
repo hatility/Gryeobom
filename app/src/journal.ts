@@ -9,7 +9,7 @@ import type { LifeGraph } from './types'
 export const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-export interface Journal {
+interface Journal {
   list(): Promise<Answer[]>
   /** 비운 글은 지운다 */
   save(a: Answer): Promise<boolean>

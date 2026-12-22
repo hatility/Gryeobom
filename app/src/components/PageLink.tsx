@@ -1,4 +1,5 @@
 import { flushSync } from 'react-dom'
+import { withTransition } from '../nav'
 import { NavLink, useNavigate, type NavLinkProps } from 'react-router'
 /**
  * 메뉴 링크: 화면이 바뀔 때 종이가 살짝 겹쳐 넘어가요 (View Transitions — 되는 브라우저만, 움직임 줄이기면 그냥 이동).
@@ -16,7 +17,7 @@ export default function PageLink(props: NavLinkProps) {
         // 움직임 줄이기 · 조용한 시간에는 그냥 이동
         if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.quiet) return
         e.preventDefault()
-        d.startViewTransition(() => flushSync(() => navigate(props.to)))
+        withTransition(() => flushSync(() => navigate(props.to)))
       }}
     />
   )

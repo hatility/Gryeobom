@@ -36,6 +36,8 @@ const now = () => new Date().toISOString()
 /** 이번 주 활동으로 낼 수 있는 선 하나 활동 key (src/pages/Activities.tsx ONE_LINE 과 같이 고친다) */
 const TASK_KEYS = ['today', 'week', 'year', 'school', 'first']
 const todayKST = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)
+/** 1.4.1: 시행일이 지났는지 — 진단 한 줄에 */
+const whenOf = (d: string) => (d < todayKST() ? '시행 중' : d === todayKST() ? '오늘부터 시행' : `${Math.round((Date.parse(d) - Date.parse(todayKST())) / 86400_000)}일 뒤 시행`)
 /** 약관 · 처리방침 문서의 시행일. src/pages/Legal.tsx 의 POLICY_DATE 와 함께 고친다 (관리자 ‘사이트 설정 → 시행일’ 과 다르면 점검에 경고) */
 export const POLICY_DATE_ISO = '2026-12-05'
 const newId = () => randomBytes(12).toString('base64url')
@@ -198,6 +200,7 @@ export function sanitizePrompts(raw: any): GroupPrompts {
   if (nowQ) out.now = nowQ
   if (present.length) out.present = present
   if (words.length) out.words = words
+  if (['curve', 'straight', 'step', 'mixed'].includes(raw?.lineShape)) out.lineShape = raw.lineShape // 1.4.1
   return out
 }
 const readPrompts = (s: string): GroupPrompts | null => (s ? JSON.parse(s) : null)
@@ -1822,6 +1825,7 @@ export function createApp(db: Db, opts: AppOptions) {
     const alerts = a ? {
       reports: one<{ n: number }>("SELECT COUNT(*) AS n FROM reports WHERE resolved_at = '' AND deleted_at = ''")!.n,
       inquiries: lab('ops') ? one<{ n: number }>("SELECT COUNT(*) AS n FROM inquiries WHERE status = '새 문의'")!.n : 0,
+      errors: lab('ops') ? one<{ n: number }>('SELECT COUNT(*) AS n FROM error_log WHERE at >= ?', new Date(Date.now() - 24 * HOUR).toISOString())!.n : 0, // 1.4.1: 상태줄에
     } : undefined
     // 실험(로그인 하나로): 지금 그려봄에 로그인한 계정 · 그 계정이 첫 관리자로 연결됐는지
     const oneLogin = lab('onelogin') ? { user: c.user?.nickname ?? '', linked: !!c.user && ownerUser() === c.user.id, hasOwner: !!ownerUser() } : undefined
@@ -2642,7 +2646,7 @@ export function createApp(db: Db, opts: AppOptions) {
       { name: '디스크 여유', ok: free < 0 || free > 1024 ** 3, detail: free < 0 ? '읽지 못했어요.' : `${(free / 1024 ** 3).toFixed(1)}GB 남았어요.${free > 1024 ** 3 ? '' : ' 1GB 아래예요.'}` },
       { name: '운영 기관 · 문의처', ok: !!s.operator?.name && !!s.operator?.contact, detail: s.operator?.name && s.operator.contact ? `${s.operator.name} · ${s.operator.contact}` : '약관 · 처리방침에 들어갈 운영 기관 · 문의처 이메일을 ‘사이트 설정’ 에서 정해 주세요.' },
       { name: '마지막 자동 백업', ok: !one<{ value: string }>("SELECT value FROM meta WHERE key = 'last_backup_error'"), detail: one<{ value: string }>("SELECT value FROM meta WHERE key = 'last_backup_error'")?.value ? `실패했어요 — ${one<{ value: string }>("SELECT value FROM meta WHERE key = 'last_backup_error'")!.value}` : '마지막 손질 · 백업이 잘 끝났어요.' },
-      { name: '약관 · 처리방침 시행일', ok: !s.policyDate || s.policyDate === POLICY_DATE_ISO, detail: !s.policyDate ? `문서 기본값 ${POLICY_DATE_ISO} 를 써요.` : s.policyDate === POLICY_DATE_ISO ? `${s.policyDate} — 문서와 같아요.` : `‘사이트 설정’ 의 시행일은 ${s.policyDate}, 약관 문서는 ${POLICY_DATE_ISO} 예요. 둘을 맞춰 주세요.` },
+      { name: '약관 · 처리방침 시행일', ok: !s.policyDate || s.policyDate === POLICY_DATE_ISO, detail: !s.policyDate ? `문서 기본값 ${POLICY_DATE_ISO} 를 써요 (${whenOf(POLICY_DATE_ISO)}).` : s.policyDate === POLICY_DATE_ISO ? `${s.policyDate} — 문서와 같아요 (${whenOf(s.policyDate)}).` : `‘사이트 설정’ 의 시행일은 ${s.policyDate}, 약관 문서는 ${POLICY_DATE_ISO} 예요. 둘을 맞춰 주세요.` },
       { name: '서버 종류', ok: true, detail: opts.devServer ? '개발 테스트 서버예요 (실험 기능 모두 켜짐 · DB 초기화 있음).' : '정식 서버예요.' },
     ]
   }

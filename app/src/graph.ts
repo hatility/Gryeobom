@@ -2,7 +2,7 @@ import type { GraphPoint, SegShape, TimeScale } from './types'
 import { sortEntries } from './store'
 import { rangeLabel, timeLabel } from './content'
 
-export interface Pt { x: number; y: number }
+interface Pt { x: number; y: number }
 
 /**
  * 점들을 지나는 부드러운 곡선. 연필로 이어 그린 느낌.
@@ -122,7 +122,7 @@ function paintBg(ctx: CanvasRenderingContext2D, W: number, H: number, theme: Car
 }
 
 /** 손글씨 글꼴 (개구 · Gaegu, OFL). 고를 때만 구글 글꼴에서 불러온다 */
-export const HAND = '"Gaegu", "Gowun Batang", sans-serif'
+const HAND = '"Gaegu", "Gowun Batang", sans-serif'
 /** 그릴 글자가 든 조각만 받아 둔다 (한글 글꼴은 여러 조각으로 나뉘어 있다) */
 export async function loadHand(text: string) {
   if (!document.querySelector('link[data-hand]')) {
@@ -253,7 +253,7 @@ function momentLine(ctx: CanvasRenderingContext2D, font: string, size: number, x
   ctx.font = `${size}px ${font}`; ctx.fillText(t, cx, y)
 }
 
-export interface LabelSpot { text: string; dx: number; dy: number }
+interface LabelSpot { text: string; dx: number; dy: number }
 
 /**
  * 점 이름표 자리 정하기. 점마다 위 · 아래 · 한 칸 더 위 · 한 칸 더 아래 순서로 빈자리를 찾고,
@@ -296,7 +296,7 @@ export function layoutLabels(
  * 세로 카드(9:16, 1080×1920): 폰 사진첩에 남기기 좋은 한 장.
  * 제목 · 기간 · 선 · 고른 순간의 이름, 원하면 ‘지금의 나’ 한 문장. 회고는 넣지 않는다.
  */
-export interface StoryOpts {
+interface StoryOpts {
   title: string; timeScale: TimeScale; start: number; end: number; points: GraphPoint[]; line?: string; color?: string; theme?: CardTheme; /** 손글씨(실험) */ hand?: boolean
   /** 정사각형(1080×1080, 피드용) — 판을 줄이고 순간은 세 개까지 */
   square?: boolean
@@ -463,7 +463,7 @@ function drawStoryCard(opts: StoryOpts, k: number, canvas?: HTMLCanvasElement): 
  * 올해 카드(4:5, 1080×1350): 월 기준 그래프를 한 해의 이야기로. 선 · 가장 환했던 순간 · 가장 무거웠던 순간 · 지금의 나 한 문장.
  * 회고는 넣지 않는다.
  */
-export interface YearOpts {
+interface YearOpts {
   heading: string; title: string; timeScale: TimeScale; start: number; end: number; points: GraphPoint[]; line?: string; color?: string; theme?: CardTheme; /** 손글씨(실험) */ hand?: boolean
 }
 export async function exportYearCard(opts: YearOpts): Promise<Blob | null> {

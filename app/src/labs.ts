@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { todayKst } from './store'
 import { siteConfig, type SiteConfig } from './api'
 import type { Flag } from './flags'
 
@@ -22,7 +23,7 @@ export async function downloadMyData() {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = `그려봄-내기록-${new Date().toISOString().slice(0, 10)}.json`
+  a.download = `그려봄-내기록-${todayKst()}.json`
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   // 1.3.2: 순간 표는 CSV 로도 (엑셀에서 바로 열어 보게) — 그래프 · 때 · 순간 · 마음 · 감정 · 설명
@@ -30,7 +31,7 @@ export async function downloadMyData() {
   for (const g of (data.graphs ?? []) as { title: string; timeScale: string; entries: { timePoint: number; title: string; emotionScore: number; emotionLabel: string; description: string }[] }[]) {
     for (const e of g.entries ?? []) rows.push([g.title || '나의 작은 인생 이야기', g.timeScale === 'age' ? `${e.timePoint}살` : String(e.timePoint), e.title, e.emotionScore, e.emotionLabel, e.description])
   }
-  if (rows.length > 1) setTimeout(() => downloadCsv(`그려봄-순간표-${new Date().toISOString().slice(0, 10)}.csv`, rows), 400)
+  if (rows.length > 1) setTimeout(() => downloadCsv(`그려봄-순간표-${todayKst()}.csv`, rows), 400)
 }
 
 /** 표를 CSV 로 (엑셀에서 한글이 깨지지 않게 BOM) */

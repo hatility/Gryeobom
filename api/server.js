@@ -69,7 +69,6 @@ var ORG_NOTICE = [
 // src/store.ts
 /** 과거 → 현재 순서. 같은 시점이면 적은 순서를 유지한다. */
 var sortEntries = (entries) => [...entries].sort((a, b) => a.timePoint - b.timePoint);
-/** 1.3.2: 이 순간에서 다음 순간까지의 선 모양 — 그래프가 ‘구간마다’ 면 순간의 것, 아니면 그래프의 것 */
 var segShapeOf = (g, e) => g.lineShape === "mixed" ? e.shapeFrom ?? "curve" : g.lineShape ?? "curve";
 var graphTitle = (g) => g.title.trim() || "나의 작은 인생 이야기";
 // src/share.ts
@@ -623,7 +622,7 @@ function openDb(file) {
 }
 var AUTO = /^auto-\d{4}-\d{2}-\d{2}(-\d{2})?\.db$/;
 /** 이름 속 때 (하루 백업은 그날 00시로) — 새것부터 줄 세울 때 */
-var whenOf = (f) => f.replace(/^auto-(\d{4}-\d{2}-\d{2})(?:-(\d{2}))?\.db$/, (_, d, h) => `${d}-${h ?? "00"}`);
+var whenOf$1 = (f) => f.replace(/^auto-(\d{4}-\d{2}-\d{2})(?:-(\d{2}))?\.db$/, (_, d, h) => `${d}-${h ?? "00"}`);
 /**
 * 손질 (한 시간마다): 끝난 로그인 지우기, 통계 손보기, WAL 합치기, 자동 백업(folder 에 한 시간에 하나 · 최근 keep 개).
 * 서비스를 멈추지 않는다. folder 가 없거나 keep = 0 이면 자동 백업은 하지 않는다.
@@ -651,7 +650,7 @@ function maintain(db, folder, keep, now = /* @__PURE__ */ new Date(), copyTo = n
 	} catch (e) {
 		console.error("[손질] 외부 폴더 복사 실패", copyTo, e);
 	}
-	readdirSync(folder).filter((f) => AUTO.test(f)).sort((a, b) => whenOf(b).localeCompare(whenOf(a))).slice(keep).forEach((f) => rmSync(join(folder, f), { force: true }));
+	readdirSync(folder).filter((f) => AUTO.test(f)).sort((a, b) => whenOf$1(b).localeCompare(whenOf$1(a))).slice(keep).forEach((f) => rmSync(join(folder, f), { force: true }));
 	return file;
 }
 /** 자동 백업을 남길 개수: 관리자 화면에서 정한 값(meta) > .env 의 BACKUP_KEEP */
@@ -666,7 +665,7 @@ function backupDir2Of(db) {
 /** 자동 백업 파일들 (새것 먼저) */
 function listBackups(folder) {
 	if (!folder || !existsSync(folder)) return [];
-	return readdirSync(folder).filter((f) => AUTO.test(f)).sort((a, b) => whenOf(b).localeCompare(whenOf(a))).map((f) => ({
+	return readdirSync(folder).filter((f) => AUTO.test(f)).sort((a, b) => whenOf$1(b).localeCompare(whenOf$1(a))).map((f) => ({
 		name: f.slice(0, -3),
 		size: statSync(join(folder, f)).size,
 		at: statSync(join(folder, f)).mtime.toISOString()
@@ -705,6 +704,8 @@ var TASK_KEYS = [
 	"first"
 ];
 var todayKST = () => new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+/** 1.4.1: 시행일이 지났는지 — 진단 한 줄에 */
+var whenOf = (d) => d < todayKST() ? "시행 중" : d === todayKST() ? "오늘부터 시행" : `${Math.round((Date.parse(d) - Date.parse(todayKST())) / 864e5)}일 뒤 시행`;
 /** 약관 · 처리방침 문서의 시행일. src/pages/Legal.tsx 의 POLICY_DATE 와 함께 고친다 (관리자 ‘사이트 설정 → 시행일’ 과 다르면 점검에 경고) */
 var POLICY_DATE_ISO = "2026-12-05";
 var newId = () => randomBytes(12).toString("base64url");
@@ -952,6 +953,12 @@ function sanitizePrompts(raw) {
 	if (nowQ) out.now = nowQ;
 	if (present.length) out.present = present;
 	if (words.length) out.words = words;
+	if ([
+		"curve",
+		"straight",
+		"step",
+		"mixed"
+	].includes(raw?.lineShape)) out.lineShape = raw.lineShape;
 	return out;
 }
 var readPrompts = (s) => s ? JSON.parse(s) : null;
@@ -2674,7 +2681,8 @@ function createApp(db, opts) {
 		const a = adminOf(c.req);
 		const alerts = a ? {
 			reports: one("SELECT COUNT(*) AS n FROM reports WHERE resolved_at = '' AND deleted_at = ''").n,
-			inquiries: lab("ops") ? one("SELECT COUNT(*) AS n FROM inquiries WHERE status = '새 문의'").n : 0
+			inquiries: lab("ops") ? one("SELECT COUNT(*) AS n FROM inquiries WHERE status = '새 문의'").n : 0,
+			errors: lab("ops") ? one("SELECT COUNT(*) AS n FROM error_log WHERE at >= ?", (/* @__PURE__ */ new Date(Date.now() - 24 * HOUR)).toISOString()).n : 0
 		} : void 0;
 		const oneLogin = lab("onelogin") ? {
 			user: c.user?.nickname ?? "",
@@ -3645,7 +3653,7 @@ function createApp(db, opts) {
 			{
 				name: "약관 · 처리방침 시행일",
 				ok: !s.policyDate || s.policyDate === "2026-12-05",
-				detail: !s.policyDate ? `문서 기본값 ${POLICY_DATE_ISO} 를 써요.` : s.policyDate === "2026-12-05" ? `${s.policyDate} — 문서와 같아요.` : `‘사이트 설정’ 의 시행일은 ${s.policyDate}, 약관 문서는 ${POLICY_DATE_ISO} 예요. 둘을 맞춰 주세요.`
+				detail: !s.policyDate ? `문서 기본값 ${POLICY_DATE_ISO} 를 써요 (${whenOf(POLICY_DATE_ISO)}).` : s.policyDate === "2026-12-05" ? `${s.policyDate} — 문서와 같아요 (${whenOf(s.policyDate)}).` : `‘사이트 설정’ 의 시행일은 ${s.policyDate}, 약관 문서는 ${POLICY_DATE_ISO} 예요. 둘을 맞춰 주세요.`
 			},
 			{
 				name: "서버 종류",

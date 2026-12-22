@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { todayKst } from '../store'
 import { Link, useParams } from 'react-router'
 import { api, shareBase, type GroupDetail, type GroupReport } from '../api'
 import { useAuth } from '../auth'
@@ -38,7 +39,7 @@ export default function Live() {
   if (group === undefined) return <p className="container page loading serif is-loading">함께 그릴 판을 펴는 중이에요…</p>
   if (!group) return <section className="container page empty-state"><h1>모임을 찾을 수 없어요</h1><Link to="/share" className="btn btn-primary">함께 나누기로</Link></section>
   const posts = [...group.posts].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  const ev = group.events?.find((e) => e.day >= new Date().toISOString().slice(0, 10))
+  const ev = group.events?.find((e) => e.day >= todayKst())
   return (
     <section className="present live" style={{ '--n': Math.max(1, posts.length) } as CSSProperties}>
       <header className="present-top">
