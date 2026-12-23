@@ -4485,7 +4485,7 @@ html.m .m-install { border-top: 1px solid var(--border); }
 /* 인터넷이 끊기면: 로고 아래 선이 끊어진 점선 · 한 줄 알림 */
 html[data-offline] .logo::after { -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 11px); mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 11px); opacity: .6; }
 .offline-note { position: fixed; left: 50%; top: 76px; z-index: 60; transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 999px; background: var(--surface); box-shadow: var(--paper-shadow); font-size: 14px; color: var(--text); animation: rise .4s ease-out both; }
-html.m .offline-note { top: calc(60px + env(safe-area-inset-top)); width: max-content; max-width: calc(100% - 32px); }
+html.m .offline-note { top: auto; bottom: calc(100px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 32px); } /* 1.4.2: 위에 두면 태블릿에선 화면 제목을 가렸음 → 탭 위로 */
 @media (prefers-reduced-motion: reduce) { .result .moment .reflection, .members-groups .person-chip, .form-card.is-sent, .legal-change, .q-page, .offline-note { animation: none !important; } .kpi-spark path { animation: none; stroke-dashoffset: 0; } }
 @media print { .legal-change { background: none; } }
 

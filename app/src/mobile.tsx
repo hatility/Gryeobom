@@ -12,7 +12,7 @@ import LifeGraph from './components/LifeGraph'
 import Logo from './components/Logo'
 import { ViewPanel } from './components/ViewSettings'
 import { greeting, lineColorOf } from './content'
-import { switchLayout } from './device'
+import { canUseMobile, isMobile, switchLayout } from './device'
 import { downloadMyData, useLabs } from './labs'
 import { GroupNews, JoinCodeCard, OrgHomeCard, GroupTopics, Resume, TodayQuestion, useMyOrgs } from './pages/Home'
 import { canRemind, remindOn, setRemind } from './remind'
@@ -245,7 +245,9 @@ export function Me() {
         <Link to="/privacy" className="m-row"><span className="m-row-ic" aria-hidden="true">{I('M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z')}</span><b>개인정보 처리방침</b><Chevron /></Link>
         <Link to="/credits" className="m-row"><span className="m-row-ic" aria-hidden="true">{I('M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14')}</span>오픈소스<Chevron /></Link>
         <Link to="/credits?tab=team" className="m-row"><span className="m-row-ic" aria-hidden="true">{I('M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 11a2.5 2.5 0 1 0 0-5M21 20c0-2.5-2-4.2-4.5-4.6')}</span>만든 사람<Chevron /></Link>
-        <button type="button" className="m-row" onClick={() => switchLayout('pc')}>PC 화면으로 보기<Chevron /></button>
+        {/* 1.4.2: PC 에서 연 ‘나’ 에서는 반대로 ‘모바일 화면으로 보기’ (바닥글이 없는 화면이라 돌아올 길이 없었음) */}
+        {isMobile() ? <button type="button" className="m-row" onClick={() => switchLayout('pc')}>PC 화면으로 보기<Chevron /></button>
+          : canUseMobile() && <button type="button" className="m-row" onClick={() => switchLayout('m')}>모바일 화면으로 보기<Chevron /></button>}
         {labs && (
           <details className="m-install">
             <summary className="m-row">홈 화면에 두기<Chevron /></summary>
